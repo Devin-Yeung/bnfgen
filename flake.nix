@@ -49,6 +49,7 @@
           inherit src;
           pname = "bnfgen";
           strictDeps = true;
+          env.RUSTFLAGS = "-Zthreads=2";
           buildInputs = lib.optionals pkgs.stdenv.isDarwin [
             pkgs.libiconv
           ];
@@ -95,7 +96,9 @@
             commonArgs
             // {
               inherit cargoArtifacts;
-              env.RUSTDOCFLAGS = "--deny warnings";
+              env = commonArgs.env // {
+                RUSTDOCFLAGS = "--deny warnings";
+              };
             }
           );
 
