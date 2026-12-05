@@ -67,8 +67,8 @@ mod tests {
     #[test]
     fn test_list_available_topics() {
         let topics = list_available_topics();
-        assert!(topics.contains(&"core".to_string()));
-        assert!(topics.contains(&"regex".to_string()));
+        assert!(topics.iter().any(|topic| topic == "core"));
+        assert!(topics.iter().any(|topic| topic == "regex"));
     }
 
     #[test]

@@ -34,14 +34,14 @@ jobs:
         uses: nix-community/cache-nix-action@v7
         with:
           # restore and save a cache using this key
-          primary-key: nix-${{ matrix.os }}-docker-${{ hashFiles('**/*.nix', 'Cargo.lock') }}
+          primary-key: nix-${{ matrix.os }}-docker-${{ github.sha }}
           # if there's no cache hit, restore a cache by this prefix
-          restore-prefixes-first-match: nix-${{ matrix.os }}-
+          restore-prefixes-first-match: nix-${{ matrix.os }}-docker-
           # collect garbage until Nix store size (in bytes) is at most this number
           # before trying to save a new cache
           gc-max-store-size-linux: 3221225472 # 3 GiB
           # do purge caches
-          purge: false
+          purge: true
           # purge all versions of the cache
           purge-prefixes: nix-${{ matrix.os }}-docker-
           # created more than this number of seconds ago relative to the start of the `Post Restore` phase
@@ -62,6 +62,9 @@ jobs:
 
       - name: Build image with Nix
         run: nix build .#image
+
+      - name: Retain dependency artifacts
+        run: nix build .#cargo-deps --out-link .nix-cache-deps
 
       - name: Load image into Docker
         run: docker load < result

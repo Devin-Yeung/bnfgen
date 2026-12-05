@@ -15,7 +15,6 @@ jobs:
         os:
           - ubuntu-latest
           - ubuntu-24.04-arm
-          - macos-latest
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -29,12 +28,12 @@ jobs:
         uses: nix-community/cache-nix-action@v7
         with:
           # restore and save a cache using this key
-          primary-key: nix-${{ matrix.os }}-devenv-${{ hashFiles('**/*.nix', 'Cargo.lock') }}
+          primary-key: nix-${{ matrix.os }}-devenv-${{ github.sha }}
           # if there's no cache hit, restore a cache by this prefix
-          restore-prefixes-first-match: nix-${{ matrix.os }}-
+          restore-prefixes-first-match: nix-${{ matrix.os }}-devenv-
           # collect garbage until Nix store size (in bytes) is at most this number
           # before trying to save a new cache
-          gc-max-store-size-linux: 1073741824 # 1GiB
+          gc-max-store-size-linux: 3221225472 # 3GiB
           # do purge caches
           purge: true
           # purge all versions of the cache
