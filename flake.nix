@@ -124,6 +124,7 @@
         packages = {
           bnfgen = bnfgen-cli;
           inherit image bnfgen-cli;
+          cargo-deps = cargoArtifacts;
           default = bnfgen-cli;
         };
       }

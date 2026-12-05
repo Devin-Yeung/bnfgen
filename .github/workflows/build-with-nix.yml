@@ -23,12 +23,12 @@ jobs:
         uses: nix-community/cache-nix-action@v7
         with:
           # restore and save a cache using this key
-          primary-key: nix-${{ matrix.os }}-check-${{ hashFiles('**/*.nix', 'Cargo.lock') }}
+          primary-key: nix-${{ matrix.os }}-check-${{ github.sha }}
           # if there's no cache hit, restore a cache by this prefix
-          restore-prefixes-first-match: nix-${{ matrix.os }}-
+          restore-prefixes-first-match: nix-${{ matrix.os }}-check-
           # collect garbage until Nix store size (in bytes) is at most this number
           # before trying to save a new cache
-          gc-max-store-size-linux: 1073741824 # 1GiB
+          gc-max-store-size-linux: 3221225472 # 3GiB
           # do purge caches
           purge: true
           # purge all versions of the cache
@@ -39,6 +39,8 @@ jobs:
           purge-primary-key: never
       - name: Check Flake
         run: nix flake check
+      - name: Retain dependency artifacts
+        run: nix build .#cargo-deps --out-link .nix-cache-deps
   build-binary:
     strategy:
       fail-fast: false
@@ -56,12 +58,12 @@ jobs:
         uses: nix-community/cache-nix-action@v7
         with:
           # restore and save a cache using this key
-          primary-key: nix-${{ matrix.os }}-build-${{ hashFiles('**/*.nix', 'Cargo.lock') }}
+          primary-key: nix-${{ matrix.os }}-build-${{ github.sha }}
           # if there's no cache hit, restore a cache by this prefix
-          restore-prefixes-first-match: nix-${{ matrix.os }}-
+          restore-prefixes-first-match: nix-${{ matrix.os }}-build-
           # collect garbage until Nix store size (in bytes) is at most this number
           # before trying to save a new cache
-          gc-max-store-size-linux: 1073741824
+          gc-max-store-size-linux: 3221225472
           # do purge caches
           purge: true
           # purge all versions of the cache
@@ -72,3 +74,5 @@ jobs:
           purge-primary-key: never
       - name: Build Packages (binary) / ${{ matrix.os }}
         run: nix build .#bnfgen
+      - name: Retain dependency artifacts
+        run: nix build .#cargo-deps --out-link .nix-cache-deps
